@@ -48,6 +48,7 @@ Add to your Claude MCP config (e.g. `claude_desktop_config.json`):
 | `B_CONFIRM` | `false` | Require `confirm=true` on every mutating call |
 | `B_LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
 | `B_LOG_BODIES` | `false` | Log full request/response bodies to stderr |
+| `B_LOG_FILE` | — | Optional path to append log lines to a file (default: none, stderr only) |
 
 > **Note:** `B_READONLY=true` blocks all tools whose name contains `_add`, `_submit`, `_remove`, `_block`, or `_verify`.
 
