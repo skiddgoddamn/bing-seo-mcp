@@ -70,7 +70,6 @@ server.setRequestHandler(CallToolRequestSchema, async (req) => {
 });
 
 export async function main(): Promise<void> {
-  initAuth();
   if (!currentApiKey()) log.warning("No Bing API key configured yet — use b_set_apikey. Server starting anyway.");
   log.info(`Starting bing-seo MCP server (tools=${ALL_TOOLS.length})`);
   await server.connect(new StdioServerTransport());
