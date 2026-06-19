@@ -8,6 +8,9 @@
   "bin": { "bing-seo-mcp": "build/index.js" },
   "files": ["build"],
   "engines": { "node": ">=20" },
+  "repository": { "type": "git", "url": "git+https://github.com/skiddgoddamn/bing-seo-mcp.git" },
+  "homepage": "https://github.com/skiddgoddamn/bing-seo-mcp#readme",
+  "bugs": { "url": "https://github.com/skiddgoddamn/bing-seo-mcp/issues" },
   "keywords": ["mcp", "model-context-protocol", "bing", "bing-webmaster", "seo", "claude"],
   "scripts": {
     "build": "tsc",
