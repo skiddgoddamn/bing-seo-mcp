@@ -1,68 +1,113 @@
-# bing-seo-mcp
+<div align="center">
 
-A TypeScript stdio MCP server that exposes the full **Bing Webmaster Tools API** for SEO site management — URL submission, sitemaps, crawl/rank/query stats, keyword research, and URL blocking. Designed for use with Claude via the Model Context Protocol.
+# 🅱️ bing-seo-mcp
 
-## Prerequisites
+**The full Bing Webmaster Tools API for AI agents — over one MCP server.**
 
-- Node.js >= 20
-- A Bing Webmaster Tools account with at least one verified site
+Sites &amp; verification · URL submission · Sitemaps · Traffic &amp; crawl stats · Keyword research · URL blocking
 
-## Getting Your API Key
+[![npm version](https://img.shields.io/npm/v/bing-seo-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/bing-seo-mcp)
+[![npm downloads](https://img.shields.io/npm/dm/bing-seo-mcp?color=cb3837&logo=npm)](https://www.npmjs.com/package/bing-seo-mcp)
+[![node](https://img.shields.io/node/v/bing-seo-mcp?logo=node.js&logoColor=white)](https://nodejs.org)
+[![license](https://img.shields.io/npm/l/bing-seo-mcp?color=blue)](./LICENSE)
+[![MCP](https://img.shields.io/badge/Model_Context_Protocol-stdio-6E56CF)](https://modelcontextprotocol.io)
 
-1. Sign in at [Bing Webmaster Tools](https://www.bing.com/webmasters/)
-2. Go to **Settings** → **API access** → **API Key**
-3. Copy the key — you'll set it via `b_set_apikey` or the `BING_API_KEY` env var
+</div>
 
-## Install & Build
+---
+
+A [Model Context Protocol](https://modelcontextprotocol.io) server that lets Claude (and any MCP client) drive **Bing Webmaster Tools** end to end — manage and verify sites, push URLs for indexing, submit sitemaps, pull traffic / query / crawl stats, research keywords, and block URLs. Auth is a single **API key** — paste it once and you're running.
+
+## ✨ Highlights
+
+- 🌐 **Sites &amp; verification** — list, add, verify, inspect roles
+- 📤 **URL submission** — single, batch, full-content, with live quota
+- 🗺️ **Sitemaps** — list and submit feeds
+- 📈 **Stats** — rank &amp; traffic, queries, pages, crawl stats &amp; issues
+- 🔑 **Keyword research** — keyword and related-keyword data
+- 🚫 **URL blocking** — block pages/directories and deep links
+- 🔐 **One-key auth** — validated on save, stored locally
+- 🛡️ **Safety rails** — read-only mode and per-call confirm guards
+
+## 📦 Installation
+
+Run straight from npm with `npx` (no install needed), or build from source:
 
 ```bash
+# from source
+git clone https://github.com/skiddgoddamn/bing-seo-mcp
+cd bing-seo-mcp
 npm install && npm run build
 ```
 
-## Claude MCP Configuration
+## 🔌 Connect to your MCP client
 
-Add to your Claude MCP config (e.g. `claude_desktop_config.json`):
+Add to your MCP config (e.g. `~/.claude.json` or `claude_desktop_config.json`):
 
 ```json
 {
   "mcpServers": {
-    "bing-seo": { "command": "node", "args": ["F:/projects/bing-seo-mcp/build/index.js"], "env": { "BING_API_KEY": "" } }
+    "bing-seo": {
+      "command": "npx",
+      "args": ["-y", "bing-seo-mcp"],
+      "env": { "BING_API_KEY": "" }
+    }
   }
 }
 ```
 
-## Setup Flow
+<details>
+<summary>Or point at a local build</summary>
 
-1. Start Claude with the MCP server connected
-2. Call `b_set_apikey` with your Bing Webmaster API key — it validates the key against the live API before saving
-3. Call `bing_sites_get` to list your verified sites
-4. Use any tool below
+```json
+{
+  "mcpServers": {
+    "bing-seo": {
+      "command": "node",
+      "args": ["F:/projects/bing-seo-mcp/build/index.js"]
+    }
+  }
+}
+```
+</details>
 
-## Environment Variables
+## 🔑 Get your API key
+
+1. Sign in at [Bing Webmaster Tools](https://www.bing.com/webmasters/)
+2. Go to **Settings → API access → API Key**
+3. Copy the key — set it via the `b_set_apikey` tool or the `BING_API_KEY` env var
+
+## 🚀 Setup flow
+
+| Step | Tool | What happens |
+|------|------|--------------|
+| 1 | `b_set_apikey` | Save your key — validated against the live API before it's stored |
+| 2 | `bing_sites_get` | List your verified sites |
+| ✓ | `b_auth_status` | Check whether the key is configured and valid |
+
+## ⚙️ Environment variables
 
 | Variable | Default | Description |
 |---|---|---|
-| `BING_API_KEY` | — | Fallback API key (overridden by saved config) |
-| `BING_MCP_CONFIG_DIR` | `~/.bing-seo-mcp` | Directory where `config.json` is stored |
-| `B_READONLY` | `false` | Block all mutating tools (`_add`, `_submit`, `_remove`, `_block`, `_verify`) |
-| `B_CONFIRM` | `false` | Require `confirm=true` on every mutating call |
-| `B_LOG_LEVEL` | `INFO` | Log level: `DEBUG`, `INFO`, `WARNING`, `ERROR` |
-| `B_LOG_BODIES` | `false` | Log full request/response bodies to stderr |
-| `B_LOG_FILE` | — | Optional path to append log lines to a file (default: none, stderr only) |
+| `BING_API_KEY` | — | Fallback API key (a saved key takes precedence) |
+| `BING_MCP_CONFIG_DIR` | `~/.bing-seo-mcp` | Override the config directory |
+| `B_READONLY` | `false` | Block every mutating tool (`_add` `_submit` `_remove` `_block` `_verify`) |
+| `B_CONFIRM` | `false` | Require a `confirm=true` argument on mutating calls |
+| `B_LOG_LEVEL` | `INFO` | `DEBUG` · `INFO` · `WARNING` · `ERROR` |
+| `B_LOG_BODIES` | `false` | Log request/response bodies to stderr (verbose) |
+| `B_LOG_FILE` | — | Append log lines to a file (default: stderr only) |
 
-> **Note:** `B_READONLY=true` blocks all tools whose name contains `_add`, `_submit`, `_remove`, `_block`, or `_verify`.
+See [`.env.example`](./.env.example) for a ready-to-copy template.
 
-## Tool Reference
+## 🧰 Tool reference
 
-### Auth tools
-
+### 🔐 Auth
 | Tool | Description |
 |---|---|
 | `b_auth_status` | Show whether an API key is configured and valid |
 | `b_set_apikey` | Save and validate the Bing Webmaster API key |
 
-### Site management
-
+### 🌐 Site management
 | Tool | Description |
 |---|---|
 | `bing_sites_get` | List all sites for the authenticated user |
@@ -70,24 +115,21 @@ Add to your Claude MCP config (e.g. `claude_desktop_config.json`):
 | `bing_site_verify` | Trigger ownership verification for a site |
 | `bing_site_roles` | Get roles/owners of a site |
 
-### URL submission
-
+### 📤 URL submission
 | Tool | Description |
 |---|---|
 | `bing_submit_url` | Submit a single URL for indexing |
 | `bing_submit_url_batch` | Submit multiple URLs in one batch |
 | `bing_submit_content` | Submit a URL with its full HTTP content |
-| `bing_url_quota` | Get daily/monthly URL submission quota |
+| `bing_url_quota` | Daily/monthly URL submission quota |
 
-### Sitemaps
-
+### 🗺️ Sitemaps
 | Tool | Description |
 |---|---|
 | `bing_sitemaps_get` | List submitted sitemaps/feeds for a site |
 | `bing_sitemap_submit` | Submit a sitemap/feed URL |
 
-### Stats & Analytics
-
+### 📈 Stats &amp; analytics
 | Tool | Description |
 |---|---|
 | `bing_rank_traffic_stats` | Rank and traffic stats for a site |
@@ -97,15 +139,13 @@ Add to your Claude MCP config (e.g. `claude_desktop_config.json`):
 | `bing_crawl_stats` | Crawl stats for a site |
 | `bing_crawl_issues` | Crawl issues/errors for a site |
 
-### Keywords
-
+### 🔑 Keywords
 | Tool | Description |
 |---|---|
 | `bing_keyword_get` | Impression data for an exact keyword |
 | `bing_related_keywords` | Related keywords for a query |
 
-### URL blocking
-
+### 🚫 URL blocking
 | Tool | Description |
 |---|---|
 | `bing_blocked_urls_get` | List blocked URLs for a site |
@@ -113,6 +153,11 @@ Add to your Claude MCP config (e.g. `claude_desktop_config.json`):
 | `bing_block_url_remove` | Remove a URL block |
 | `bing_deep_link_block` | Add a deep link block |
 
-## License
+## 🛡️ Safety rails
 
-MIT — skiddgoddamn <zaytsv.business@mail.ru>
+- **`B_READONLY=true`** — blocks every tool whose name contains `_add` `_submit` `_remove` `_block` `_verify`. Reads still work.
+- **`B_CONFIRM=true`** — mutating tools return a preview and require a follow-up call with `confirm: true`.
+
+## 📄 License
+
+MIT © [skiddgoddamn](https://github.com/skiddgoddamn)
