@@ -1,0 +1,20 @@
+{
+  "name": "bing-seo-mcp",
+  "version": "1.0.0",
+  "description": "MCP server for Bing Webmaster Tools — SEO site management, URL submission, sitemaps, stats, keywords",
+  "license": "MIT",
+  "author": "skiddgoddamn <zaytsv.business@mail.ru>",
+  "type": "module",
+  "bin": { "bing-seo-mcp": "build/index.js" },
+  "files": ["build"],
+  "engines": { "node": ">=20" },
+  "keywords": ["mcp", "model-context-protocol", "bing", "bing-webmaster", "seo", "claude"],
+  "scripts": {
+    "build": "tsc",
+    "start": "node build/index.js",
+    "test": "node --import tsx --test test/*.test.ts",
+    "prepublishOnly": "npm run build"
+  },
+  "dependencies": { "@modelcontextprotocol/sdk": "^1.12.0" },
+  "devDependencies": { "@types/node": "^22.0.0", "tsx": "^4.19.0", "typescript": "^5.6.0" }
+}
