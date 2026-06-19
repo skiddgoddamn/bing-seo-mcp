@@ -58,13 +58,19 @@ export async function bingCall(method: string, ctx: ToolContext, init: CallInit 
   if (init.body !== undefined) { headers["Content-Type"] = "application/json"; reqInit.body = JSON.stringify(init.body); }
   if (LOG_BODIES) log.debug(`REQUEST ${httpMethod} ${method}: ${reqInit.body ?? ""}`.slice(0, 2000));
   const resp = await requestWithRetry(url, reqInit, { fetchImpl: init.fetchImpl });
-  if (resp.status === 401 || resp.status === 403) throw new AuthError();
   const textBody = await resp.text();
+  let data: any = undefined;
+  try { data = textBody ? JSON.parse(textBody) : { success: true }; } catch { /* non-JSON */ }
+
+  // Bing signals a bad/expired key as HTTP 400 + ErrorCode (2 NotAuthorized, 3 InvalidApiKey)
+  const errCode = data && typeof data === "object" ? data.ErrorCode : undefined;
+  const AUTH_ERROR_CODES = new Set([2, 3]);
+  if (resp.status === 401 || resp.status === 403 || (errCode !== undefined && AUTH_ERROR_CODES.has(Number(errCode)))) {
+    throw new AuthError(data?.Message ? `Bing: ${data.Message}` : undefined);
+  }
   if (resp.status >= 400) throw new Error(`Bing API error ${resp.status}: ${textBody.slice(0, 500)}`);
-  let data: any;
-  try { data = textBody ? JSON.parse(textBody) : { success: true }; }
-  catch { return { raw: textBody }; }
-  if (data && data.ErrorCode) throw new Error(`Bing API error ${data.ErrorCode}: ${data.Message ?? ""}`);
+  if (data === undefined) return { raw: textBody };
+  if (data.ErrorCode) throw new Error(`Bing API error ${data.ErrorCode}: ${data.Message ?? ""}`);
   if (LOG_BODIES) log.debug(`RESPONSE ${resp.status}: ${JSON.stringify(data).slice(0, 2000)}`);
   return annotateBatch(data);
 }

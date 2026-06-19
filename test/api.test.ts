@@ -19,3 +19,21 @@ test("bingCall returns parsed body on 200", async () => {
   const data = await bingCall("GetUserSites", { apiKey: "k" }, { fetchImpl: fakeFetch as any });
   assert.deepEqual(data, { d: { Sites: [] } });
 });
+
+test("bingCall throws AuthError when Bing returns HTTP 400 with ErrorCode 3 (InvalidApiKey)", async () => {
+  const fakeFetch = async () => new Response(JSON.stringify({ ErrorCode: 3, Message: "InvalidApiKey" }), { status: 400 });
+  const { AuthError } = await import("../src/auth.ts");
+  await assert.rejects(
+    bingCall("GetUserSites", { apiKey: "bad-key" }, { fetchImpl: fakeFetch as any }),
+    (e: unknown) => e instanceof AuthError,
+  );
+});
+
+test("bingCall throws generic Error (not AuthError) for non-auth HTTP 400", async () => {
+  const fakeFetch = async () => new Response(JSON.stringify({ ErrorCode: 7, Message: "Bad" }), { status: 400 });
+  const { AuthError } = await import("../src/auth.ts");
+  await assert.rejects(
+    bingCall("GetUserSites", { apiKey: "k" }, { fetchImpl: fakeFetch as any }),
+    (e: unknown) => e instanceof Error && !(e instanceof AuthError),
+  );
+});
