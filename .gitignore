@@ -1,4 +1,5 @@
 node_modules
 build
 *.log
-.tmp-bing-test
+.tmp-bing*/
+IMPLEMENTATION_REPORT.md
