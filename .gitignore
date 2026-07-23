@@ -3,3 +3,5 @@ build
 *.log
 .tmp-bing*/
 IMPLEMENTATION_REPORT.md
+docs/superpowers/
+.superpowers/
