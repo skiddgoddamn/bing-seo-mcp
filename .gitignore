@@ -3,3 +3,8 @@ build
 *.log
 .tmp-bing*/
 IMPLEMENTATION_REPORT.md
+
+# Claude/superpowers артефакты
+.claude/
+docs/superpowers/
+CLAUDE.md
